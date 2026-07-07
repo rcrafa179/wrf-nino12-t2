@@ -1,0 +1,6 @@
+numpy
+matplotlib
+netCDF4
+wrf-python
+cartopy
+imageio

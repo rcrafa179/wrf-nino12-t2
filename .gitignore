@@ -1,0 +1,17 @@
+# Sistema
+.DS_Store
+__MACOSX/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Salidas del modelo WRF (muy pesadas)
+wrfout*
+*.nc
+
+# Salidas generadas por el script
+output/
+!output/frames_t2/.gitkeep
