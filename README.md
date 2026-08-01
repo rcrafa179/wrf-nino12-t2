@@ -1,95 +1,99 @@
-# Modelamiento WRF sobre la región Niño 1+2
+# WRF modelling over the Niño 1+2 region
 
-Simulaciones numéricas con el modelo **WRF (Weather Research and Forecasting)** sobre la región **Niño 1+2** (90°W–80°W, 10°S–0°), frente a la costa de Perú y Ecuador, para el periodo 6–13 de mayo de 2026.
+*Read this in [Spanish / español](README.es.md).*
 
-El repositorio contiene dos trabajos:
+Numerical simulations with the **WRF (Weather Research and Forecasting)** model over the **Niño 1+2 region** (90°W–80°W, 10°S–0°), off the coast of Peru and Ecuador, for 6–13 May 2026.
 
-1. **Visualización de T2** — evolución temporal de la temperatura del aire a 2 m a partir de la salida del modelo (`wrfout`), compilada en un GIF animado.
-2. **Evaluación GFS vs. ERA5** — cuánto cambia la simulación según la fuente de condiciones iniciales y de frontera (pronóstico GFS 0.25° vs. reanálisis ERA5), medido sobre 8 variables termodinámicas y dinámicas.
+The repository contains two pieces of work:
+
+1. **2-m temperature visualisation** — time evolution of near-surface air temperature from the model output (`wrfout`), compiled into an animated GIF.
+2. **GFS vs. ERA5 evaluation** — how much the simulation changes depending on the source of initial and boundary conditions (GFS 0.25° forecast vs. ERA5 reanalysis), measured across 8 thermodynamic and dynamic variables.
 
 ---
 
-## 1. Evolución de la temperatura a 2 m
+## 1. Evolution of 2-m temperature
 
-![Evolución de T2 - WRF](docs/evolucion_t2_wrf.gif)
+![T2 evolution - WRF](docs/evolucion_t2_wrf.gif)
 
-### ¿Qué hace el script?
+### What the script does
 
 `src/plot_t2_evolution.py`:
 
-1. Lee la salida NetCDF de WRF con [`wrf-python`](https://wrf-python.readthedocs.io/).
-2. Extrae la variable **T2** (temperatura a 2 m) para todos los pasos de tiempo y la convierte a °C.
-3. Grafica cada paso de tiempo con **Matplotlib + Cartopy** (proyección PlateCarree, líneas de costa, fronteras y grilla), resaltando la caja de la región Niño 1+2.
-4. Guarda un frame PNG por paso de tiempo y genera un GIF animado con escala de color fija (18–32 °C) para que los frames sean comparables entre sí.
+1. Reads the WRF NetCDF output with [`wrf-python`](https://wrf-python.readthedocs.io/).
+2. Extracts **T2** (2-m temperature) for every time step and converts it to °C.
+3. Plots each time step with **Matplotlib + Cartopy** (PlateCarree projection, coastlines, borders and gridlines), highlighting the Niño 1+2 box.
+4. Saves one PNG frame per time step and builds an animated GIF with a fixed colour scale (18–32 °C) so frames are comparable to each other.
 
-### Uso
+### Usage
 
 ```bash
-python src/plot_t2_evolution.py --wrfout /ruta/a/wrfout_d01_2026-05-06_00:00:00
+python src/plot_t2_evolution.py --wrfout /path/to/wrfout_d01_2026-05-06_00:00:00
 ```
 
-| Argumento  | Descripción                              | Default   |
+| Argument   | Description                              | Default   |
 |------------|------------------------------------------|-----------|
-| `--wrfout` | Ruta al archivo `wrfout` (obligatorio)   | —         |
-| `--outdir` | Carpeta de salida                        | `output/` |
-| `--fps`    | Velocidad del GIF (frames por segundo)   | `0.7`     |
+| `--wrfout` | Path to the `wrfout` file (required)     | —         |
+| `--outdir` | Output directory                         | `output/` |
+| `--fps`    | GIF speed (frames per second)            | `0.7`     |
 
 ---
 
-## 2. Evaluación GFS vs. ERA5
+## 2. GFS vs. ERA5 evaluation
 
-¿Cuánto depende la simulación de la fuente de condiciones iniciales y de frontera? Se corrió el mismo dominio (130 × 100 puntos, 18 km, Mercator) y la misma física dos veces, forzando una corrida con **GFS 0.25°** y otra con **ERA5**, y se compararon 8 variables con métricas de sesgo, MAE, RMSE, correlación espacial e índice de acuerdo de Willmott.
+How much does the simulation depend on the source of initial and boundary conditions? The same domain (130 × 100 grid points, 18 km, Mercator) and the same physics were run twice — one run forced with **GFS 0.25°**, the other with **ERA5** — and 8 variables were compared using bias, MAE, RMSE, spatial correlation and Willmott's index of agreement.
 
-![Precipitación acumulada: GFS vs ERA5](docs/comparacion_gfs_era5/precipitacion_comparacion.png)
+![Accumulated precipitation: GFS vs ERA5](docs/comparacion_gfs_era5/precipitacion_comparacion.png)
 
-**Resultados principales:**
+**Main findings:**
 
-- El acuerdo entre forzantes sigue una jerarquía por escala física: SLP y T2m (gran escala, restringidos por las fronteras) concuerdan casi perfectamente (r > 0.99), y el acuerdo se degrada hacia mesoescala — convergencia (r ≈ 0.91), viento 850 hPa (r ≈ 0.86), precipitación (r ≈ 0.75).
-- GFS resultó sistemáticamente **más seco y más frío** que ERA5: −7.5 mm/semana de precipitación, −0.47 °C en T2m, −0.35% en RH, −0.25 m/s en viento.
-- La divergencia es **mayor dentro del recuadro estricto Niño 1+2** que en el dominio completo (convergencia 0.91 → 0.69; precipitación 0.75 → 0.63): la elección de forzante afecta más a la región de interés que al dominio en su conjunto.
+- Agreement between forcings follows a hierarchy set by physical scale: SLP and T2m (large scale, tightly constrained by the boundaries) agree almost perfectly (r > 0.99), and agreement degrades towards mesoscale fields — convergence (r ≈ 0.91), 850 hPa wind (r ≈ 0.86), precipitation (r ≈ 0.75).
+- GFS came out systematically **drier and colder** than ERA5: −7.5 mm/week of precipitation, −0.47 °C in T2m, −0.35% in RH, −0.25 m/s in wind.
+- Divergence is **larger inside the strict Niño 1+2 box** than over the full domain (convergence 0.91 → 0.69; precipitation 0.75 → 0.63): the choice of forcing affects the region of interest more than the domain as a whole.
 
-Metodología detallada, tabla completa de métricas, problemas encontrados durante el desarrollo y trabajo pendiente: **[docs/comparacion_gfs_era5.md](docs/comparacion_gfs_era5.md)**.
+Detailed methodology, the full metrics table, problems encountered during development and pending work are in **[docs/comparacion_gfs_era5.md](docs/comparacion_gfs_era5.md)** (in Spanish).
 
-> ⚠️ Los valores de MCAPE y MCIN publicados provienen de un indexado erróneo de `cape_2d` en wrf-python y no deben interpretarse hasta re-correr la comparación. El resto de variables no está afectado.
+> ⚠️ The published MCAPE and MCIN values come from an incorrect indexing of `cape_2d` in wrf-python and should not be interpreted until the comparison is re-run. The remaining variables are unaffected.
 
-### Uso
+### Usage
 
 ```bash
-python src/comparar_gfs_era5.py        # métricas + figuras de campos
-python src/graficar_metricas_csv.py    # una figura de métricas por variable
+python src/comparar_gfs_era5.py        # metrics + field comparison figures
+python src/graficar_metricas_csv.py    # one metrics figure per variable
 ```
 
 ---
 
-## Estructura del repositorio
+## Repository structure
 
 ```
 .
 ├── src/
-│   ├── plot_t2_evolution.py       # Animación de T2 a partir de wrfout
-│   ├── comparar_gfs_era5.py       # Métricas y figuras GFS vs ERA5
-│   └── graficar_metricas_csv.py   # Figuras de métricas por variable
+│   ├── plot_t2_evolution.py       # T2 animation from wrfout
+│   ├── comparar_gfs_era5.py       # GFS vs ERA5 metrics and figures
+│   └── graficar_metricas_csv.py   # Metrics figures, one per variable
 ├── docs/
-│   ├── evolucion_t2_wrf.gif       # Resultado: animación de T2
-│   ├── sample_frame.png           # Frame de ejemplo
-│   ├── comparacion_gfs_era5.md    # Informe completo de la evaluación
+│   ├── evolucion_t2_wrf.gif       # Result: T2 animation
+│   ├── sample_frame.png           # Sample frame
+│   ├── comparacion_gfs_era5.md    # Full report on the evaluation (Spanish)
 │   └── comparacion_gfs_era5/
-│       ├── *_comparacion.png      # Campos: GFS | ERA5 | diferencia
+│       ├── *_comparacion.png      # Fields: GFS | ERA5 | difference
 │       ├── metricas_gfs_vs_era5.csv
-│       └── metricas_por_variable/ # Una figura de métricas por variable
-├── output/                        # Salidas generadas (ignoradas por git)
+│       └── metricas_por_variable/ # One metrics figure per variable
+├── output/                        # Generated output (git-ignored)
 ├── requirements.txt
 ├── .gitignore
 └── LICENSE
 ```
 
-## Requisitos
+Figure labels and the detailed report are in Spanish; variable names and units follow standard meteorological notation.
+
+## Requirements
 
 - Python ≥ 3.10
-- Salidas de WRF (`wrfout_d01_*`). Los archivos `wrfout`, `wrfbdy` y `wrfrst` **no** se incluyen en el repositorio: pesan del orden de GB cada uno y son regenerables corriendo el modelo con los namelists documentados.
-- Para la comparación GFS vs ERA5: WPS/WRF compilados, `eccodes` y credenciales de Copernicus CDS (`~/.cdsapirc`).
+- WRF output files (`wrfout_d01_*`). The `wrfout`, `wrfbdy` and `wrfrst` files are **not** included in the repository: they are on the order of GB each and can be regenerated by running the model with the documented namelists.
+- For the GFS vs ERA5 comparison: compiled WPS/WRF, `eccodes`, and Copernicus CDS credentials (`~/.cdsapirc`).
 
-Instalación de dependencias (se recomienda conda por Cartopy y wrf-python):
+Installing dependencies (conda is recommended because of Cartopy and wrf-python):
 
 ```bash
 conda create -n wrf-viz python=3.11
@@ -97,20 +101,20 @@ conda activate wrf-viz
 conda install -c conda-forge wrf-python cartopy netcdf4 matplotlib imageio numpy pandas xarray
 ```
 
-o con pip:
+or with pip:
 
 ```bash
 pip install -r requirements.txt
 ```
 
-## Contexto
+## Context
 
-Este trabajo forma parte de mi formación en física atmosférica en la Universidad Nacional Mayor de San Marcos (UNMSM, Lima, Perú), orientada al estudio de la variabilidad climática en la región Niño 1+2 y su relación con ENSO.
+This work is part of my training in atmospheric physics at the Universidad Nacional Mayor de San Marcos (UNMSM, Lima, Peru), focused on climate variability in the Niño 1+2 region and its relationship with ENSO.
 
-## Autor
+## Author
 
-**Arturo Rafael Ruales Correa** — Facultad de Ciencias Físicas, UNMSM.
+**Arturo Rafael Ruales Correa** — Faculty of Physical Sciences, UNMSM.
 
-## Licencia
+## License
 
-Distribuido bajo licencia MIT. Ver [LICENSE](LICENSE).
+Distributed under the MIT License. See [LICENSE](LICENSE).
