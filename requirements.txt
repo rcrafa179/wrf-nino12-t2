@@ -4,3 +4,5 @@ netCDF4
 wrf-python
 cartopy
 imageio
+pandas
+xarray

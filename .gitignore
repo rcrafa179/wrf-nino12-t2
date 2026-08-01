@@ -8,9 +8,19 @@ __pycache__/
 .venv/
 venv/
 
-# Salidas del modelo WRF (muy pesadas)
+# Salidas y entradas del modelo WRF (GB por archivo, regenerables)
 wrfout*
+wrfbdy*
+wrfrst*
+wrfinput*
+wrf.out_gfs/
+wrf.out_era5/
+met_em*/
+met_em.*
 *.nc
+*.grib
+*.grib2
+*.tar
 
 # Salidas generadas por el script
 output/
